@@ -25,7 +25,7 @@ function room(S,phone){const add=(g,m,c=1,r=1)=>{const o=new T.Mesh(g,m);o.castS
   add(new T.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:false}).translate(0,0,-.3),wall)
   add(box(.2,6,7,-2.13,2.9,3.2),wall)
   /* red oxide floor, rubbed smooth, with a black border */
-  const floor=paint({color:'#8f2113',roughness:.5,clearcoat:.3,clearcoatRoughness:.3},`float a=fb(vW.xz*1.6+2.),b=n2(vW.xz*vec2(26.,24.));col*=.78+.42*a+.07*b;rough=.5+.3*a;
+  const floor=paint({color:'#8f2113',roughness:.5,specularIntensity:.25,clearcoat:.12,clearcoatRoughness:.3},`float a=fb(vW.xz*1.6+2.),b=n2(vW.xz*vec2(26.,24.));col*=.78+.42*a+.07*b;rough=.5+.3*a;
    float e=smoothstep(.012,.0,abs(vW.z-.3)-.035);col=mix(col,vec3(.018,.015,.016),e*.92);
    float cr=smoothstep(.012,.0,abs(vW.x-.42-.03*sin(vW.z*5.)-.05*(fb(vW.xz*4.)-.5)));col*=1.-.35*cr*smoothstep(.4,.9,vW.z);col*=1.-.45*exp(-max(vW.z,0.)/.09);`)
   add(new T.PlaneGeometry(14,9).rotateX(-PI/2).translate(4,0,4.2),floor,0)
@@ -83,9 +83,9 @@ export async function start(cv,H){const phone=matchMedia('(pointer:coarse)').mat
   R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap
   await Promise.race([document.fonts.load('600 34px Mukta'),new Promise(r=>setTimeout(r,900))])
   const S=new T.Scene;S.background=new T.Color('#16305a');S.environment=env(R);S.environmentIntensity=.42;const C=new T.PerspectiveCamera(FOV,1,.5,40),rm=room(S,phone)
-  const sun=new T.SpotLight('#ffd58c',11,0,.092,.02,0);sun.position.copy(SUN).multiplyScalar(-11).add(V(-.72,1.5,-.1));sun.target.position.set(-.72,1.5,-.1);sun.castShadow=true;sun.shadow.mapSize.setScalar(phone?1536:2048);sun.shadow.camera.near=8;sun.shadow.camera.far=16;sun.shadow.bias=-.0006;sun.shadow.normalBias=.008;S.add(sun,sun.target)
+  const sun=new T.SpotLight('#ffcf74',10,0,.092,.02,0);sun.position.copy(SUN).multiplyScalar(-11).add(V(-.72,1.5,-.1));sun.target.position.set(-.72,1.5,-.1);sun.castShadow=true;sun.shadow.mapSize.setScalar(phone?1536:2048);sun.shadow.camera.near=8;sun.shadow.camera.far=16;sun.shadow.bias=-.0006;sun.shadow.normalBias=.008;S.add(sun,sun.target)
   /* daylight spreading in from the window, light thrown back up off the red floor, and a little everywhere */
-  const day=new T.PointLight('#fff6e6',15,0,1.6);day.position.set(-.72,1.95,-1.4);const near=new T.PointLight('#fff8ec',1.5,0,1.9);near.position.set(-.55,1.75,.75);const bounce=new T.PointLight('#ff9a63',1.5,0,1.9);bounce.position.set(-.85,.55,1.0);const hemi=new T.HemisphereLight('#f4f3ee','#8a6a5c',1.5);S.add(day,near,bounce,hemi)
+  const day=new T.PointLight('#fff6e6',15,0,1.6);day.position.set(-.72,1.95,-1.4);const near=new T.PointLight('#fff8ec',1.5,0,1.9);near.position.set(-.55,1.75,.75);const bounce=new T.PointLight('#ff9a63',1.5,0,1.9);bounce.position.set(-.85,-.25,1.0) /* under the floor, so only the room above it is lit */;const hemi=new T.HemisphereLight('#f4f3ee','#8a6a5c',1.5);S.add(day,near,bounce,hemi)
   /* the beam: thin sheets of lit air, and dust drifting through it */
   const BU={a:{value:0},t:{value:0}},bm=new T.ShaderMaterial({uniforms:BU,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,vertexShader:'varying vec2 u;varying vec3 w;void main(){u=uv;w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:NOISE+`varying vec2 u;varying vec3 w;uniform float a,t;void main(){float s=smoothstep(0.,.12,u.y)*smoothstep(1.,.86,u.y)*pow(1.-u.x,.8);s*=.65+.6*n2(w.zy*2.2+vec2(t*.08,-t*.05)+w.x*3.);gl_FragColor=vec4(vec3(1.,.86,.6)*s*a,1.);}`})
   {const P=[],U=[],I=[],n=phone?12:18,l=2.35;for(let i=0;i<n;i++){const x=WIN.x0+.07+(WIN.x1-WIN.x0-.14)*(i+.5)/n,o=i*4;for(const[y,k]of[[WIN.y0+.05,0],[WIN.y1-.05,0],[WIN.y0+.05,1],[WIN.y1-.05,1]]){const t=k?Math.min(l,y/-SUN.y):0;P.push(x+SUN.x*t,y+SUN.y*t,-.2+SUN.z*t);U.push(k,y>1.5?1:0)}I.push(o,o+1,o+2,o+2,o+1,o+3)}const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);const b=new T.Mesh(g,bm);b.renderOrder=4;b.frustumCulled=false;S.add(b)}
@@ -96,9 +96,9 @@ export async function start(cv,H){const phone=matchMedia('(pointer:coarse)').mat
   const shade=rm.dab(0,0,0,.56,.56);shade.material=shade.material.clone()
   let w=1,h=1,rect=null,frames=0,last=0,spot=2,id=null,want=null,down=false,open=0,openT=0,auto=false,zoom=0
   const pos=AT[2].clone(),goal=AT[2].clone(),vel=V(0,0,0),lean=new T.Vector2,lv=new T.Vector2;let hop=null,growV=.6
-  const K=V(.12,.93,.2),look=K.clone(),v=V(0,0,0),nd=new T.Vector2,ray=new T.Raycaster
+  const K=V(phone?.2:.1,.93,.2),look=K.clone(),v=V(0,0,0),nd=new T.Vector2,ray=new T.Raycaster
   function size(){const W=cv.clientWidth,Hh=cv.clientHeight;if(!W)return;const d=Math.min(devicePixelRatio||1,phone?2:1.5,Math.sqrt(3.4e6/(W*Hh)));if(W!=w||Hh!=h||R.getPixelRatio()!=d){w=W;h=Hh;R.setPixelRatio(d);R.setSize(w,h,false);dust.material.uniforms.px.value=d*(phone?1.1:1.3)}cam()}
-  function cam(){const r=rect||{x:0,y:0,w,h},half=Math.tan(FOV/2*PI/180),bw=r.w<520?2.62:3.1,bh=2.5,need=Math.max(bw*h/r.w,bh*h/r.h),dist=need/(2*half)+.35;C.aspect=w/h;C.position.set(look.x+.03,look.y+dist*.2,look.z+dist*.98);C.lookAt(look);C.setViewOffset(w,h,w/2-(r.x+r.w/2),h/2-(r.y+r.h/2),w,h);C.updateMatrixWorld()}
+  function cam(){const r=rect||{x:0,y:0,w,h},half=Math.tan(FOV/2*PI/180),bw=r.w<520?2.74:3.18,bh=2.5,need=Math.max(bw*h/r.w,bh*h/r.h),dist=need/(2*half)+.35;C.aspect=w/h;C.position.set(look.x+.03,look.y+dist*.2,look.z+dist*.98);C.lookAt(look);C.setViewOffset(w,h,w/2-(r.x+r.w/2),h/2-(r.y+r.h/2),w,h);C.updateMatrixWorld()}
   const scr=q=>{v.copy(q).project(C);return[(v.x+1)/2*w,(1-v.y)/2*h]}
   /* finger to room: the pot slides on a surface that runs from the window to the shelf */
   const zAt=x=>{for(let i=0;i<3;i++)if(x<AT[i+1].x)return T.MathUtils.lerp(AT[i].z,AT[i+1].z,ss(AT[i].x,AT[i+1].x,x));return AT[3].z}
@@ -106,13 +106,13 @@ export async function start(cv,H){const phone=matchMedia('(pointer:coarse)').mat
   const show=()=>{if(want&&id!=want){id=want;pl.geometry=plant(id);pl.visible=true;U.uG.value=0;R.shadowMap.needsUpdate=true}}
   function step(dt,now){U.uT.value=now/1000;BU.t.value=now/1000;rm.sky.material.uniforms.t.value=now/1000
     if(auto){openT+=dt;open=ss(.25,1.7,openT);if(openT>1.9)auto=false}
-    rm.L.rotation.y=-(.0+open*2.35);rm.R.rotation.y=PI+(.0+open*2.35);const lit=ss(.12,.9,open);day.intensity=15*lit;near.intensity=2.4*lit;bounce.intensity=.9*lit;hemi.intensity=.35+.95*lit;S.environmentIntensity=.12+.3*lit;BU.a.value=(phone?.034:.024)*lit
+    rm.L.rotation.y=-(.0+open*2.35);rm.R.rotation.y=PI+(.0+open*2.35);const lit=ss(.12,.9,open);day.intensity=15*lit;near.intensity=2.4*lit;bounce.intensity=1.5*lit;hemi.intensity=.35+.95*lit;S.environmentIntensity=.12+.3*lit;BU.a.value=(phone?.05:.036)*lit
     /* the old plant shrinks back before the next one comes up */
     const g=U.uG;if(id&&id!=want){g.value-=dt*4.5;if(g.value<=0)show()}else if(id&&g.value<1&&(!auto||openT>1.05))g.value=Math.min(1,g.value+dt*growV*(1.25-.75*g.value))
     if(hop){hop.t+=dt/hop.d;const k=cl(hop.t),e=k*k*(3-2*k),px=pos.x,pz=pos.z;pos.lerpVectors(hop.a,hop.b,e);pos.y+=Math.sin(PI*k)*hop.h;vel.set((pos.x-px)/dt,0,(pos.z-pz)/dt);if(k>=1){hop=null;pos.copy(goal);vel.set(0,0,0);H.land?.(spot)}}
     else if(down){const k=1-Math.exp(-dt*18);vel.copy(goal).sub(pos).multiplyScalar(k/dt);pos.addScaledVector(vel,dt)}
     const ax=cl(-vel.x*.13,-.5,.5),az=cl(-vel.z*.13,-.4,.4);lv.x+=((ax-lean.x)*90-lv.x*7)*dt;lv.y+=((az-lean.y)*90-lv.y*7)*dt;lean.x+=lv.x*dt;lean.y+=lv.y*dt;U.uLean.value.copy(lean);pot.position.copy(pos);pot.rotation.z=-lean.x*.16;const n=AT.reduce((a,q,i)=>pos.distanceToSquared(q)<pos.distanceToSquared(AT[a])?i:a,0),lift=Math.max(0,pos.y-AT[n].y),far=Math.hypot(pos.x-AT[n].x,pos.z-AT[n].z);shade.position.set(pos.x,AT[n].y+.004+(n==1?.022:0),pos.z);shade.material.opacity=cl(1-lift*5)*cl(1-far*4)
-    const tx=phone?K.x+(AT[spot].x-K.x)*.12:K.x+(AT[spot].x-K.x)*.03,k2=1-Math.exp(-dt*2.2);if(Math.abs(tx-look.x)>.0005&&!down){look.x+=(tx-look.x)*k2;cam();H.moved?.()}}
+    const tx=phone?K.x+(AT[spot].x-K.x)*.1:K.x+(AT[spot].x-K.x)*.03,k2=1-Math.exp(-dt*2.2);if(Math.abs(tx-look.x)>.0005&&!down){look.x+=(tx-look.x)*k2;cam();H.moved?.()}}
   const gl=R.getContext(),mark=new T.Mesh(new T.PlaneGeometry(.001,.001),new T.MeshBasicMaterial());mark.position.y=-1;mark.renderOrder=-9;mark.frustumCulled=false;mark.onBeforeRender=()=>gl.flush();S.add(mark)
   const draw=()=>{gl.flush();R.render(S,C)}
   let seen=true;new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(cv);setInterval(rm.tell,5000)
@@ -122,7 +122,7 @@ export async function start(cv,H){const phone=matchMedia('(pointer:coarse)').mat
   size();new ResizeObserver(size).observe(cv)
   if(H.still)open=1;else auto=true
   requestAnimationFrame(loop)
-  const L={go(i,q,quick){spot=i;want=q;if(!id)show();goal.copy(AT[i]);if(quick){pos.copy(goal);hop=null;U.uG.value=H.still?1:0;look.x=phone?K.x+(AT[i].x-K.x)*.12:K.x;cam();return}if(!down&&pos.distanceTo(goal)>.004)hop={a:pos.clone(),b:goal.clone(),t:0,d:.62,h:.16+.1*pos.distanceTo(goal)}},
+  const L={go(i,q,quick){spot=i;want=q;if(!id)show();goal.copy(AT[i]);if(quick){pos.copy(goal);hop=null;U.uG.value=H.still?1:0;look.x=phone?K.x+(AT[i].x-K.x)*.1:K.x;cam();return}if(!down&&pos.distanceTo(goal)>.004)hop={a:pos.clone(),b:goal.clone(),t:0,d:.62,h:.16+.1*pos.distanceTo(goal)}},
     want(q){want=q;if(!id)show()},hold(b,i){down=b;if(b)hop=null;else L.go(i,want)},drag(cx,cy){point(cx,cy);goal.set(cl(v.x,-1.15,1.5),cl(v.y,.02,1.9),zAt(v.x));if(goal.x<-.4&&goal.y>.7)goal.y=Math.max(goal.y,.94);let b=0,m=1e9;AT.forEach((q,i)=>{const d=Math.hypot(q.x-goal.x,(q.y+.05-goal.y)*.75);if(d<m){m=d;b=i}});return b},
     /* grab point under the finger, and is the finger on the pot or plant? */
     on(cx,cy){const b=cv.getBoundingClientRect(),[x,y]=scr(pos),s=scr(pos.clone().add(V(0,1,0))),u=y-s[1],X=cx-b.left-x,Y=y-(cy-b.top);return Math.abs(X)<u*.3+10&&Y>-u*.12-10&&Y<u*1.02?{dx:X,dy:cy-b.top-y}:null},

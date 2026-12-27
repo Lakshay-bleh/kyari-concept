@@ -6,17 +6,17 @@ const find=id=>PLANTS.find(p=>p.id==id),dot=s=>/[.!]$/.test(s)?s:s+'.'
 let live=null,at=2,rare=null,now=null
 /* first plant that suits the spot, and the way you water if you have said */
 const fit=(i,r=rare)=>PLANTS.find(p=>p.spot==i&&(r===null||!!p.rare==r))||PLANTS.find(p=>p.spot==i)
-marks.innerHTML=SPOTS.map((s,i)=>`<button type="button" data-spot="${i}" aria-pressed="false"><span>${s.name}</span></button>`).join('')
+marks.innerHTML=SPOTS.map((s,i)=>`<button type="button" data-spot="${i}" aria-pressed="false"><span class="l">${s.name}</span><span class="s" aria-hidden="true">${s.tag}</span></button>`).join('')
 $('#all').innerHTML=SPOTS.map((s,i)=>`<div class="lot"><h3>${s.name}</h3><ul>${PLANTS.filter(p=>p.spot==i).map(p=>`<li><a href="${p.href}" target="_blank" rel="noopener"><img src="${img('p-'+p.id)}" alt="" width="300" height="340" loading="lazy"><b>${p.name}</b></a><button type="button" data-id="${p.id}">Try it in the room</button></li>`).join('')}</ul></div>`).join('')
 
-function say(){const p=now,mates=PLANTS.filter(x=>x.spot==at&&x!=p)
+function say(){$('.hint').textContent=live?'Drag it, or tap a place.':'Tap a place.';const p=now,mates=PLANTS.filter(x=>x.spot==at&&x!=p)
   for(const b of marks.children)b.setAttribute('aria-pressed',b.dataset.spot==at)
   for(const b of document.querySelectorAll('[data-rare]'))b.setAttribute('aria-pressed',rare!==null&&+b.dataset.rare==rare)
-  if(!live){pic.hidden=false;pic.src=img('r-'+p.id)}
+  if(!live){pic.hidden=false;pic.src=img('r-'+p.id);pic.style.setProperty('--px',[12,45,75,100][at]+'%')}
   talk.innerHTML=`<p class="at">${SPOTS[at].at}</p><h2>${p.name}</h2>
   <a class="shop" href="${p.href}" target="_blank" rel="noopener">See it on kyari.co</a>
   <dl><div><dt>Light</dt><dd>${dot(p.light)}</dd></div><div><dt>Water</dt><dd>${dot(p.water)}</dd></div></dl>
-  <p class="mates">Also for this spot: ${mates.map(m=>`<button type="button" data-id="${m.id}">${m.short}</button>`).join(' ')}</p>`}
+  <p class="mates"><span>Also for this spot:</span> ${mates.map(m=>`<button type="button" data-id="${m.id}">${m.short}</button>`).join(' ')}</p>`}
 function put(p,{quick,url=true}={}){const moved=p.spot!=at;at=p.spot;now=p;say();if(url)history.replaceState(null,'','#'+p.id);live?.go(at,p.id,quick);if(!quick){moved||snd.leaf();if(moved&&!live)snd.land()}}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spot],[data-id],[data-rare],#snd');if(!b)return;snd.wake()
@@ -41,8 +41,8 @@ hit.addEventListener('touchstart',e=>{const t=e.touches[0];if(live&&e.touches.le
 document.addEventListener('visibilitychange',()=>snd.rest(document.hidden))
 
 const tall=()=>getComputedStyle(house).getPropertyValue('--tall').trim()=='1'
-function label(){if(!live)return;live.spots().forEach(([x,y],i)=>{const b=marks.children[i];b.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,0)`})}
-function inset(){if(!live)return;const w=house.clientWidth,h=house.clientHeight;if(tall())live.inset(2,34,w-4,side.offsetTop-34);else live.inset(w*.015,h*.02,side.offsetLeft-w*.03,h*.96);label()}
+function label(){if(!live)return;live.spots().forEach(([x,y],i)=>{const b=marks.children[i];const q=b.offsetWidth/2+4;x=Math.max(q,Math.min(house.clientWidth-q,x));b.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,0)`})}
+function inset(){if(!live)return;const w=house.clientWidth,h=house.clientHeight;if(tall())live.inset(2,36,w-4,side.offsetTop-50);else live.inset(w*.015,h*.02,side.offsetLeft-w*.03,h*.96);label()}
 
 const linked=()=>find(decodeURIComponent(location.hash.slice(1))),first=linked(),dead=()=>{live=null;root.classList.remove('live','go');for(const b of marks.children)b.style.transform='';say()}
 addEventListener('hashchange',()=>{const p=linked();if(p&&p!=now)put(p,{url:false})})

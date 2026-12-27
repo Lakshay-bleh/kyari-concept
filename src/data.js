@@ -1,10 +1,10 @@
 /* Names, care lines and links as on kyari.co, 27 December 2026. `light` and `water` are whole sentences copied from each page's own Plant Care Guide. */
 const K='https://kyari.co/products/'
 export const SPOTS=[
- {id:'sill',name:'Sunny sill',at:'On the sunny sill'},
- {id:'stool',name:'Beside the window',at:'Beside the window'},
- {id:'trunk',name:'Middle of the room',at:'In the middle of the room'},
- {id:'shelf',name:'Dim shelf',at:'On the dim shelf'}]
+ {id:'sill',name:'Sunny sill',tag:'Sunny sill',at:'On the sunny sill'},
+ {id:'stool',name:'Beside the window',tag:'By the window',at:'Beside the window'},
+ {id:'trunk',name:'Middle of the room',tag:'Mid-room',at:'In the middle of the room'},
+ {id:'shelf',name:'Dim shelf',tag:'Dim shelf',at:'On the dim shelf'}]
 /* rare: the page asks for a long gap or fully dry soil, so it suits someone who forgets */
 export const PLANTS=[
  {id:'jade',spot:0,rare:1,name:'Lucky Jade Plant',short:'Jade',href:K+'the-jade-plant',light:'Keep in bright direct sunlight for 4–6 hours daily; morning sun is ideal.',water:'Water every 10–15 days and only when the topsoil is completely dry.'},
