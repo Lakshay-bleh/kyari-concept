@@ -13,7 +13,7 @@ a{color:inherit}
 #gl,#hit{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gl{opacity:0;transition:opacity .35s}.go #gl{opacity:1}
 #hit{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#hit.over{cursor:grab}#hit.held{cursor:grabbing}
-#pic{position:absolute;left:0;top:0;width:66%;height:100%;object-fit:cover}
+#pic{position:absolute;left:0;top:0;width:63.5%;height:100%;object-fit:cover}
 #pic[hidden]{display:none}
 h1,h2{font-family:Arima,serif;font-weight:700;text-wrap:balance}
 .side{position:absolute;left:66%;right:3.2%;top:50%;transform:translateY(-46%);max-width:560px;font-size:clamp(17px,1.06vw,21px)}
@@ -55,7 +55,8 @@ li button:hover{color:var(--geru)}
 footer{padding:34px 4% 44px;font-size:15px;color:#c8d5e8}
 footer p{max-width:88ch}footer p+p{margin-top:12px}
 html:not(.live) #snd{right:auto;left:calc(66% - 0px)}
-html:not(.live) #spots{position:absolute;left:0;width:66%;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--night)}
+html:not(.live) .hint{display:none}
+html:not(.live) #spots{position:absolute;left:0;width:63.5%;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--night)}
 html:not(.live) #spots button{position:static;padding:4px}
 html:not(.live) #spots span{line-height:32px}
 @media(max-width:899px),(max-aspect-ratio:1/1){
